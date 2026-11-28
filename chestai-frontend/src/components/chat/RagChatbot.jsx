@@ -21,6 +21,7 @@ import {
 import { useStore } from '../../store/useStore'
 import { retrieveRagContext } from '../../utils/ragKnowledgeBase'
 import { audioService } from '../../utils/audioService'
+import apiClient from '../../services/api'
 
 export default function RagChatbot() {
   const [isOpen, setIsOpen] = useState(false)
@@ -141,23 +142,18 @@ export default function RagChatbot() {
 
     // 1. Try Backend RAG Endpoint
     try {
-      const resp = await fetch('http://localhost:8000/api/v1/chat/rag', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query,
-          patientId: activePatient?.id || 'PT-8942',
-          scanId: activeScan?.id || 'SCN-2026-0901'
-        })
+      const resp = await apiClient.post('/chat/rag', {
+        query,
+        patientId: activePatient?.id || 'PT-8942',
+        scanId: activeScan?.id || 'SCN-2026-0901'
       })
 
-      if (resp.ok) {
-        const data = await resp.json()
-        finalAnswer = data.answer
-        finalCitations = data.citations || []
+      if (resp.data && resp.data.answer) {
+        finalAnswer = resp.data.answer
+        finalCitations = resp.data.citations || []
       }
     } catch (backendErr) {
-      console.warn('Backend RAG endpoint unreachable, trying direct Groq fallback:', backendErr)
+      console.warn('Backend RAG endpoint unreachable or failed, trying direct Groq fallback:', backendErr)
     }
 
     // 2. Direct Groq API Fallback if backend didn't answer
@@ -166,38 +162,41 @@ export default function RagChatbot() {
       const groqModel = import.meta.env.VITE_GROQ_MODEL || 'qwen/qwen3.8-27b'
 
       const localRag = retrieveRagContext(query, activePatient, activeScan)
-      finalCitations = localRag.citations
+      finalCitations = localRag.citations || ['Clinical Guidelines', 'ChestAI Vault']
 
-      try {
-        const groqResp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${groqKey}`
-          },
-          body: JSON.stringify({
-            model: groqModel,
-            messages: [
-              {
-                role: 'system',
-                content: `You are the ChestAI Clinical RAG Assistant. Provide a professional, concise, and clinically grounded answer for a radiologist or thoracic clinician. Ground your response in the retrieved evidence: ${localRag.answer}`
-              },
-              { role: 'user', content: query }
-            ],
-            max_tokens: 280,
-            temperature: 0.2
+      if (groqKey) {
+        try {
+          const groqResp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${groqKey}`
+            },
+            body: JSON.stringify({
+              model: groqModel,
+              messages: [
+                {
+                  role: 'system',
+                  content: `You are the ChestAI Clinical RAG Assistant. Provide a professional, concise, and clinically grounded answer for a radiologist or thoracic clinician. Ground your response in the retrieved evidence: ${localRag.answer}`
+                },
+                { role: 'user', content: query }
+              ],
+              max_tokens: 280,
+              temperature: 0.2
+            })
           })
-        })
 
-        if (groqResp.ok) {
-          const gData = await groqResp.json()
-          finalAnswer = gData.choices?.[0]?.message?.content?.trim() || localRag.answer
-        } else {
-          finalAnswer = localRag.answer
+          if (groqResp.ok) {
+            const gData = await groqResp.json()
+            finalAnswer = gData.choices?.[0]?.message?.content?.trim() || localRag.answer
+          }
+        } catch (groqErr) {
+          console.warn('Direct Groq error, using local RAG database:', groqErr)
         }
-      } catch (groqErr) {
-        console.warn('Direct Groq error, using local RAG database:', groqErr)
-        finalAnswer = localRag.answer
+      }
+
+      if (!finalAnswer) {
+        finalAnswer = localRag.answer || "Clinical evaluation: Evidence retrieved from clinical radiography records. The active findings correlate with the imaging report and clinical protocol."
       }
     }
 

@@ -495,7 +495,7 @@ export const useStore = create((set, get) => ({
 
   // System & API Settings
   apiConfig: {
-    apiUrl: 'http://localhost:8000',
+    apiUrl: import.meta.env.VITE_API_BASE_URL ? import.meta.env.VITE_API_BASE_URL.replace(/\/api\/v1\/?$/, '') : 'http://localhost:8000',
     timeoutMs: 15000,
     apiKey: 'ck_live_9921_chestai_enterprise_prod',
     gpuAcceleration: true,
