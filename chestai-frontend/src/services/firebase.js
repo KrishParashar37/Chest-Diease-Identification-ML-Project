@@ -26,6 +26,10 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
 export const googleProvider = new GoogleAuthProvider()
+// Force account selection so users can choose which Google account to log in with
+googleProvider.setCustomParameters({
+  prompt: 'select_account'
+})
 
 // Initialize Analytics safely
 export let analytics = null

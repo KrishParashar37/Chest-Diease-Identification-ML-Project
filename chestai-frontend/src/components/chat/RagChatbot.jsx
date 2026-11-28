@@ -122,7 +122,7 @@ export default function RagChatbot() {
   // Send Message
   const handleSendMessage = async (textToSend) => {
     const query = textToSend || inputMessage
-    if (!query.trim()) return
+    if (!query.trim() || isTyping) return
 
     audioService.playMessagePopSound()
 

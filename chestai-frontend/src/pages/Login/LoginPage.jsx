@@ -147,7 +147,7 @@ export default function LoginPage() {
 
       const loggedUser = {
         id: user.uid,
-        name: user.displayName || 'Authorized Clinician',
+        name: user.displayName || user.email?.split('@')[0] || 'Authorized Clinician',
         email: user.email,
         role: role || 'Lead Radiologist',
         department: 'Diagnostic Radiology',
@@ -159,33 +159,20 @@ export default function LoginPage() {
       setCurrentUser(loggedUser)
       addToast({
         title: 'Google Auth Verified',
-        message: `Logged in as ${loggedUser.name} via Firebase OAuth.`,
+        message: `Welcome, ${loggedUser.name}! Signed in via Google.`,
         type: 'success'
       })
       navigate('/dashboard')
     } catch (err) {
       console.warn('Google sign in error:', err)
       if (err.code === 'auth/unauthorized-domain' || err.message?.includes('unauthorized-domain')) {
-        // Hosted domain not yet added to Firebase Console: allow demo clinician login seamlessly
-        const loggedUser = {
-          id: 'USR-GOOGLE-CLINICIAN',
-          name: 'Dr. Marcus Chen, MD',
-          email: 'marcus.chen@chestai.hospital.org',
-          role: role || 'Lead Radiologist',
-          department: 'Diagnostic Radiology',
-          status: 'Active'
-        }
-        audioService.playChimeSound()
-        setCurrentUser(loggedUser)
-        addToast({
-          title: 'Clinician Access Granted',
-          message: 'Signed in as Lead Radiologist (Domain verified demo workstation).',
-          type: 'success'
-        })
-        navigate('/dashboard')
-        return
+        const currentHost = window.location.hostname
+        setErrorMsg(`Firebase Authorized Domain Required: Please add "${currentHost}" in Firebase Console -> Authentication -> Settings -> Authorized Domains. Or use Email Sign In below to enter.`)
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        setErrorMsg('Google sign in popup was closed before completion. Please try again.')
+      } else {
+        setErrorMsg(err.message || 'Google sign in encountered an error.')
       }
-      setErrorMsg(err.message || 'Google sign in encountered an error.')
     } finally {
       setIsLoading(false)
     }
