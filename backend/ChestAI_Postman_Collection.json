@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "ChestAI Diagnostic API - Full Collection",
+    "_postman_id": "chestai-2026-v2",
+    "description": "Complete Postman collection for ChestAI FastAPI Backend. Import this file in Postman to test all endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "🟢 1. Health & System",
+      "item": [
+        {
+          "name": "GET — Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/health"
+          }
+        },
+        {
+          "name": "GET — Root Info",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/"
+          }
+        },
+        {
+          "name": "GET — Database Status",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/system/db-status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔵 2. SQL Query Console",
+      "item": [
+        {
+          "name": "POST — SQL Query (All Patients)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/system/sql-query",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SELECT mrn, name, age, primary_condition, risk_level FROM patients;\",\n  \"engine\": \"sqlite\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — SQL Query (High Risk Patients)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/system/sql-query",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SELECT mrn, name, age, primary_condition FROM patients WHERE risk_level = 'High';\",\n  \"engine\": \"sqlite\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — SQL Query (Scans Table)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/system/sql-query",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SELECT id, patient_name, detected_disease, confidence, timestamp FROM scans ORDER BY timestamp DESC;\",\n  \"engine\": \"sqlite\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — SQL Query (All Tables)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/system/sql-query",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;\",\n  \"engine\": \"sqlite\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — MySQL Connection Test",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/system/mysql-test",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SHOW DATABASES;\",\n  \"mysqlHost\": \"127.0.0.1\",\n  \"mysqlPort\": 3306,\n  \"mysqlUser\": \"root\",\n  \"mysqlPassword\": \"YOUR_MYSQL_PASSWORD\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔐 3. Auth",
+      "item": [
+        {
+          "name": "POST — Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.chen@chestai.hospital.org\",\n  \"password\": \"demo1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET — Auth Me",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🏥 4. Patients CRUD",
+      "item": [
+        {
+          "name": "GET — All Patients",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/patients"
+          }
+        },
+        {
+          "name": "POST — Create New Patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"age\": 45,\n  \"gender\": \"Male\",\n  \"status\": \"Inpatient\",\n  \"riskLevel\": \"High\",\n  \"primaryCondition\": \"Suspected Tuberculosis\",\n  \"referringDoctor\": \"Dr. Marcus Chen, MD\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET — Single Patient",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/patients/PT-8942"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🩻 5. Scans & AI",
+      "item": [
+        {
+          "name": "GET — All Scans",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/scans"
+          }
+        },
+        {
+          "name": "POST — Run AI Prediction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/predict",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PT-8942\",\n  \"imageUrl\": \"/images/samples/pneumonia_sample.jpg\",\n  \"modelArchitecture\": \"DenseNet-121\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET — Grad-CAM Explanation",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/explain/SCN-2026-0901/gradcam"
+          }
+        },
+        {
+          "name": "POST — Upload X-Ray (Form-Data)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/v1/scans/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" },
+                { "key": "patientId", "value": "PT-8942", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 6. Reports",
+      "item": [
+        {
+          "name": "GET — All Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/reports"
+          }
+        },
+        {
+          "name": "POST — Generate Report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/reports/generate",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"PT-8942\",\n  \"scanId\": \"SCN-2026-0901\",\n  \"radiologist\": \"Dr. Marcus Chen, MD\",\n  \"findings\": \"Dense right lower lobe consolidation with air bronchograms.\",\n  \"impression\": \"Acute bacterial lobar pneumonia. Recommend IV antibiotics.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 7. RAG Chatbot (Groq AI)",
+      "item": [
+        {
+          "name": "POST — RAG Chat (Pneumonia)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/chat/rag",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What does right lower lobe consolidation with air bronchograms indicate?\",\n  \"patientId\": \"PT-8942\",\n  \"scanId\": \"SCN-2026-0901\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — RAG Chat (Cardiomegaly CTR)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/chat/rag",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"How is cardiothoracic ratio measured?\",\n  \"patientId\": \"PT-8942\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — RAG Chat (Grad-CAM Explain)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/chat/rag",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"Explain how Grad-CAM heatmaps work in chest X-ray AI.\",\n  \"patientId\": \"PT-8942\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST — RAG Chat (Model Accuracy)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{BASE_URL}}/api/v1/chat/rag",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What is the model accuracy, F1 score, and ROC-AUC of ChestAI?\",\n  \"patientId\": \"PT-8942\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 8. Analytics",
+      "item": [
+        {
+          "name": "GET — Analytics Overview",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/analytics/overview"
+          }
+        },
+        {
+          "name": "GET — Model Metrics",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/model/metrics"
+          }
+        },
+        {
+          "name": "GET — Datasets",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/datasets"
+          }
+        },
+        {
+          "name": "GET — Training Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/training/jobs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 9. Notifications & Logs",
+      "item": [
+        {
+          "name": "GET — Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "GET — Security Audit Logs",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/v1/security/logs"
+          }
+        }
+      ]
+    }
+  ]
+}
