@@ -1,5 +1,6 @@
 import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { useStore } from '../store/useStore'
 import Layout from '../components/layout/Layout'
 import LoginPage from '../pages/Login/LoginPage'
 
@@ -21,13 +22,21 @@ import SecurityPage from '../pages/Security/SecurityPage'
 import SettingsPage from '../pages/Settings/SettingsPage'
 
 export default function AppRoutes() {
+  const { currentUser } = useStore()
+
   return (
     <Routes>
       {/* Clinician Portal Login Route */}
-      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/login"
+        element={currentUser ? <Navigate to="/dashboard" replace /> : <LoginPage />}
+      />
 
-      {/* Main Clinical SPA Layout (15 Dedicated Routes) */}
-      <Route path="/" element={<Layout />}>
+      {/* Main Clinical SPA Layout (Protected: requires authentication) */}
+      <Route
+        path="/"
+        element={currentUser ? <Layout /> : <Navigate to="/login" replace />}
+      >
         {/* 15 Dedicated Routes */}
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
@@ -49,6 +58,9 @@ export default function AppRoutes() {
         {/* Catch-all redirect */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
+
+      {/* Global Fallback Route */}
+      <Route path="*" element={<Navigate to={currentUser ? "/dashboard" : "/login"} replace />} />
     </Routes>
   )
 }

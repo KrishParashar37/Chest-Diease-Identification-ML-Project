@@ -30,7 +30,9 @@ export default function Navbar() {
     setQuickUploadOpen,
     pacsMidnightMode,
     togglePacsMidnightMode,
-    setStatEmergencyAlert
+    setStatEmergencyAlert,
+    logout,
+    setCurrentUser
   } = useStore()
   const unreadCount = notifications.filter((n) => !n.read).length
   const navigate = useNavigate()
@@ -180,22 +182,27 @@ export default function Navbar() {
             className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 transition-all shadow-sm"
           >
             <div className="w-7 h-7 rounded-full bg-[#0056D2] flex items-center justify-center text-white text-xs font-bold shadow">
-              {currentUser?.name?.split(' ')?.[1]?.[0] || 'D'}
+              {currentUser?.name?.split(' ')?.[1]?.[0] || currentUser?.name?.[0] || 'D'}
             </div>
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-bold text-slate-800 leading-tight">{currentUser.name}</span>
-              <span className="text-[10px] text-[#0056D2] font-semibold leading-tight">{currentUser.role}</span>
+              <span className="text-xs font-bold text-slate-800 leading-tight">{currentUser?.name || 'Authorized Clinician'}</span>
+              <span className="text-[10px] text-[#0056D2] font-semibold leading-tight">{currentUser?.role || 'Lead Radiologist'}</span>
             </div>
           </Link>
 
           {/* Clinician Portal Sign Out / Switch Doctor */}
-          <Link
-            to="/login"
+          <button
+            onClick={() => {
+              if (logout) logout()
+              else if (setCurrentUser) setCurrentUser(null)
+              audioService.playClickSound?.()
+              navigate('/login')
+            }}
             title="Clinician Portal Sign Out / Switch Doctor"
             className="p-2.5 rounded-full bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 transition-all shadow-sm"
           >
             <LogOut className="w-4 h-4" />
-          </Link>
+          </button>
         </div>
       </header>
 

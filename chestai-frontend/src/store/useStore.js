@@ -389,8 +389,28 @@ export const useStore = create((set, get) => ({
 
   // Users & Staff State
   users: INITIAL_USERS,
-  currentUser: INITIAL_USERS[0],
-  setCurrentUser: (user) => set({ currentUser: user }),
+  currentUser: (() => {
+    try {
+      const saved = sessionStorage.getItem('chestai_user')
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
+  })(),
+  setCurrentUser: (user) => {
+    if (user) {
+      try { sessionStorage.setItem('chestai_user', JSON.stringify(user)) } catch {}
+    } else {
+      try { sessionStorage.removeItem('chestai_user') } catch {}
+      try { localStorage.removeItem('chestai_token') } catch {}
+    }
+    set({ currentUser: user })
+  },
+  logout: () => {
+    try { sessionStorage.removeItem('chestai_user') } catch {}
+    try { localStorage.removeItem('chestai_token') } catch {}
+    set({ currentUser: null })
+  },
   addUser: (user) => {
     const id = `USR-00${get().users.length + 1}`
     const newUser = {

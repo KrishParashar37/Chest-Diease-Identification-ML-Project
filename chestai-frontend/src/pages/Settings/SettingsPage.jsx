@@ -44,10 +44,10 @@ export default function SettingsPage() {
   } = useStore()
 
   const [profile, setProfile] = useState({
-    name: currentUser.name,
-    email: currentUser.email,
-    department: currentUser.department,
-    license: currentUser.license
+    name: currentUser?.name || 'Dr. Marcus Chen, MD',
+    email: currentUser?.email || 'marcus.chen@chestai.hospital.org',
+    department: currentUser?.department || 'Thoracic Radiology',
+    license: currentUser?.license || 'MD-NY-2018-9921'
   })
 
   const [passwordForm, setPasswordForm] = useState({
